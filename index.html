@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇幻世界 - 多人在线角色扮演游戏</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 游戏容器 -->
+    <div id="gameContainer">
+        <!-- 登录界面 -->
+        <div id="loginScreen" class="screen active">
+            <div class="login-container">
+                <h1><i class="fas fa-dragon"></i> 奇幻世界</h1>
+                <p>踏入神秘的魔法大陆，开启你的冒险之旅</p>
+                
+                <div class="login-form">
+                    <div class="form-group">
+                        <label for="username">角色名称</label>
+                        <input type="text" id="username" placeholder="输入你的角色名称" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="characterClass">选择职业</label>
+                        <select id="characterClass">
+                            <option value="warrior">⚔️ 战士 - 近战专家</option>
+                            <option value="mage">🔮 法师 - 元素掌控</option>
+                            <option value="archer">🏹 游侠 - 精准射手</option>
+                            <option value="priest">✨ 牧师 - 神圣治疗</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="avatar">选择头像</label>
+                        <div class="avatar-selection">
+                            <div class="avatar-option" data-avatar="1">
+                                <img src="https://picsum.photos/seed/avatar1/60/60.jpg" alt="头像1">
+                            </div>
+                            <div class="avatar-option" data-avatar="2">
+                                <img src="https://picsum.photos/seed/avatar2/60/60.jpg" alt="头像2">
+                            </div>
+                            <div class="avatar-option" data-avatar="3">
+                                <img src="https://picsum.photos/seed/avatar3/60/60.jpg" alt="头像3">
+                            </div>
+                            <div class="avatar-option" data-avatar="4">
+                                <img src="https://picsum.photos/seed/avatar4/60/60.jpg" alt="头像4">
+                            </div>
+                        </div>
+                    </div>
+                    <button id="startGame" class="btn-primary">
+                        <i class="fas fa-play"></i> 开始冒险
+                    </button>
+                </div>
+
+                <div class="online-players">
+                    <h3><i class="fas fa-users"></i> 在线玩家</h3>
+                    <div id="playerList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏主界面 -->
+        <div id="gameScreen" class="screen">
+            <!-- 游戏画布 -->
+            <div id="gameCanvas">
+                <canvas id="worldCanvas"></canvas>
+                
+                <!-- 游戏UI覆盖层 -->
+                <div id="gameUI">
+                    <!-- 顶部状态栏 -->
+                    <div class="status-bar">
+                        <div class="player-info">
+                            <img id="playerAvatar" src="" alt="玩家头像">
+                            <div class="player-details">
+                                <span id="playerName"></span>
+                                <span id="playerLevel"></span>
+                            </div>
+                        </div>
+                        
+                        <div class="stats">
+                            <div class="stat">
+                                <i class="fas fa-heart"></i>
+                                <span id="health">100</span>/<span id="maxHealth">100</span>
+                            </div>
+                            <div class="stat">
+                                <i class="fas fa-bolt"></i>
+                                <span id="mana">50</span>/<span id="maxMana">50</span>
+                            </div>
+                            <div class="stat">
+                                <i class="fas fa-coins"></i>
+                                <span id="gold">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 技能栏 -->
+                    <div class="skill-bar">
+                        <div class="skill-slot" data-skill="1">
+                            <i class="fas fa-sword"></i>
+                            <span class="skill-cooldown"></span>
+                        </div>
+                        <div class="skill-slot" data-skill="2">
+                            <i class="fas fa-shield-alt"></i>
+                            <span class="skill-cooldown"></span>
+                        </div>
+                        <div class="skill-slot" data-skill="3">
+                            <i class="fas fa-fire"></i>
+                            <span class="skill-cooldown"></span>
+                        </div>
+                        <div class="skill-slot" data-skill="4">
+                            <i class="fas fa-magic"></i>
+                            <span class="skill-cooldown"></span>
+                        </div>
+                    </div>
+
+                    <!-- 小地图 -->
+                    <div class="minimap">
+                        <canvas id="minimapCanvas"></canvas>
+                    </div>
+
+                    <!-- 任务追踪 -->
+                    <div class="quest-tracker">
+                        <h4><i class="fas fa-scroll"></i> 当前任务</h4>
+                        <div id="currentQuests"></div>
+                    </div>
+                </div>
+
+                <!-- 聊天界面 -->
+                <div id="chatPanel">
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="按 Enter 发送消息">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 侧边栏 -->
+            <div id="sidebar">
+                <!-- 角色信息 -->
+                <div class="character-panel">
+                    <h3><i class="fas fa-user"></i> 角色信息</h3>
+                    <div class="character-stats">
+                        <div class="stat-row">
+                            <span>职业:</span>
+                            <span id="characterClass"></span>
+                        </div>
+                        <div class="stat-row">
+                            <span>等级:</span>
+                            <span id="characterLevel"></span>
+                        </div>
+                        <div class="stat-row">
+                            <span>经验:</span>
+                            <div class="exp-bar">
+                                <div class="exp-fill" id="expFill"></div>
+                            </div>
+                            <span id="expText">0/100</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>战力:</span>
+                            <span id="characterPower">100</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 背包 -->
+                <div class="inventory-panel">
+                    <h3><i class="fas fa-backpack"></i> 背包</h3>
+                    <div class="inventory-grid" id="inventory"></div>
+                </div>
+
+                <!-- 技能树 -->
+                <div class="skills-panel">
+                    <h3><i class="fas fa-tree"></i> 技能树</h3>
+                    <div class="skills-tree" id="skillsTree"></div>
+                </div>
+            </div>
+
+            <!-- 公会界面 -->
+            <div id="guildPanel" class="panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-crown"></i> 公会系统</h3>
+                    <button class="close-btn" onclick="closePanel('guildPanel')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="panel-content">
+                    <div class="guild-info">
+                        <div class="guild-header">
+                            <img src="https://picsum.photos/seed/guild/80/80.jpg" alt="公会头像">
+                            <div>
+                                <h4>冒险者公会</h4>
+                                <p>等级 3 | 成员 25/50</p>
+                            </div>
+                        </div>
+                        <div class="guild-stats">
+                            <div class="stat">
+                                <i class="fas fa-trophy"></i>
+                                <span>公会排名: #12</span>
+                            </div>
+                            <div class="stat">
+                                <i class="fas fa-gem"></i>
+                                <span>公会资金: 10,000</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="guild-members">
+                        <h4>公会成员</h4>
+                        <div id="guildMembers"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 商店界面 -->
+            <div id="shopPanel" class="panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-store"></i> 商店</h3>
+                    <button class="close-btn" onclick="closePanel('shopPanel')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="panel-content">
+                    <div class="shop-tabs">
+                        <button class="tab active" data-tab="weapons">武器</button>
+                        <button class="tab" data-tab="armor">防具</button>
+                        <button class="tab" data-tab="consumables">消耗品</button>
+                    </div>
+                    <div class="shop-items" id="shopItems"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 剧情界面 -->
+        <div id="storyScreen" class="screen">
+            <div class="story-container">
+                <div class="story-background">
+                    <img id="storyImage" src="" alt="剧情背景">
+                </div>
+                <div class="story-content">
+                    <h2 id="storyTitle"></h2>
+                    <p id="storyText"></p>
+                    <div class="story-choices" id="storyChoices"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音效控制 -->
+    <div class="sound-controls">
+        <button id="soundToggle" class="sound-btn">
+            <i class="fas fa-volume-up"></i>
+        </button>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
